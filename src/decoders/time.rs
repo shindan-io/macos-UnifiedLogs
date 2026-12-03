@@ -34,18 +34,12 @@ impl Display for LocalDateTime {
 }
 
 /// Parse time data object
-pub(crate) fn parse_time(input: &str) -> Result<LocalDateTime, DecoderError<'_>> {
-    let timestamp = input.parse::<i64>().map_err(|_| DecoderError::Parse {
-        input: input.as_bytes(),
-        parser_name: "parse time",
-        message: "Failed to parse timestamp",
-    })?;
-
+pub(crate) fn parse_time(timestamp: i64) -> Result<LocalDateTime, DecoderError<'static>> {
     // Format to UTC, the log command will format to whatever the local time is for the system
     let date_time_result = Utc.timestamp_opt(timestamp, 0);
     match date_time_result {
         LocalResult::None => Err(DecoderError::Parse {
-            input: input.as_bytes(),
+            input: &[],
             parser_name: "parse time",
             message: "Could not parse time",
         }),
@@ -62,7 +56,7 @@ mod tests {
 
     #[test]
     fn test_parse_time() {
-        let test_data = "1642302428";
+        let test_data = 1642302428;
         let result = parse_time(test_data).unwrap();
         assert_eq!(result.to_string(), "2022-01-16T03:07:08.000Z")
     }
